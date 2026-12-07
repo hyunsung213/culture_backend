@@ -22,7 +22,7 @@ app.use(
         return;
       }
 
-      callback(new Error("Not allowed by CORS"));
+      callback(new AppError("Not allowed by CORS", 403));
     },
     credentials: true
   })
@@ -38,9 +38,10 @@ app.get("/health", (_req, res) => {
 
 app.get("/llmHealth", async (_req, res) => {
   const startedAt = Date.now();
+  const llmBaseUrl = env.LLM_SERVER_URL.replace(/\/+$/, "");
 
   try {
-    const response = await axios.get(env.LLM_SERVER_URL, {
+    const response = await axios.get(`${llmBaseUrl}/health`, {
       timeout: 3000,
       validateStatus: () => true
     });
@@ -48,15 +49,15 @@ app.get("/llmHealth", async (_req, res) => {
     res.json({
       status: "ok",
       connected: true,
-      llmServerUrl: env.LLM_SERVER_URL,
+      llmServerUrl: llmBaseUrl,
       llmStatusCode: response.status,
       responseTimeMs: Date.now() - startedAt
     });
-  } catch (error) {
+  } catch {
     res.status(503).json({
       status: "error",
       connected: false,
-      llmServerUrl: env.LLM_SERVER_URL,
+      llmServerUrl: llmBaseUrl,
       message: "LLM server is not reachable",
       responseTimeMs: Date.now() - startedAt
     });

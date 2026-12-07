@@ -141,8 +141,9 @@ export const requestFeedbackAnalysis = async (
   payload: FeedbackServerRequest
 ): Promise<FeedbackServerResponse> => {
   try {
+    const llmBaseUrl = env.LLM_SERVER_URL.replace(/\/+$/, "");
     const { data } = await axios.post<FeedbackServerResponse>(
-      `${env.LLM_SERVER_URL}/feedback`,
+      `${llmBaseUrl}/feedback`,
       {
         sentence: payload.sentence
       },

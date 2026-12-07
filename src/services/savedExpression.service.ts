@@ -27,6 +27,10 @@ export const createSavedExpression = async (
     throw new AppError("userSentence not found", 404);
   }
 
+  if (!userId || userSentence.userId !== userId) {
+    throw new AppError("Forbidden: userSentence does not belong to current user", 403);
+  }
+
   if (input.wordId) {
     const word = await Word.findByPk(input.wordId);
     if (!word) {

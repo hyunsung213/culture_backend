@@ -41,7 +41,12 @@ export const signJwt = (
 };
 
 export const verifyJwt = (token: string): JwtPayload => {
-  const [encodedHeader, encodedBody, signature] = token.split(".");
+  const parts = token.split(".");
+  if (parts.length !== 3) {
+    throw new Error("Invalid token");
+  }
+
+  const [encodedHeader, encodedBody, signature] = parts;
   if (!encodedHeader || !encodedBody || !signature) {
     throw new Error("Invalid token");
   }
@@ -65,7 +70,11 @@ export const verifyJwt = (token: string): JwtPayload => {
     throw new Error("Invalid token subject");
   }
 
-  if (payload.exp && payload.exp < now) {
+  if (typeof payload.exp !== "number" || !Number.isFinite(payload.exp)) {
+    throw new Error("Invalid token expiration");
+  }
+
+  if (payload.exp <= now) {
     throw new Error("Token expired");
   }
 

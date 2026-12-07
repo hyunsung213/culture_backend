@@ -29,6 +29,10 @@ export const authenticateJwt = async (
     }
 
     const payload = verifyJwt(token);
+    if (payload.purpose !== "access") {
+      throw new AppError("Invalid token purpose", 401);
+    }
+
     const user = await User.findByPk(payload.sub);
 
     if (!user) {

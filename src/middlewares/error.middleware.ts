@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from "express";
+import { env } from "../config/env";
 
 export class AppError extends Error {
   readonly statusCode: number;
@@ -21,6 +22,6 @@ export const errorHandler = (
   res.status(statusCode).json({
     success: false,
     message,
-    error: process.env.NODE_ENV === "development" ? err.stack ?? err.message : undefined
+    error: env.NODE_ENV === "development" ? err.stack ?? err.message : undefined
   });
 };

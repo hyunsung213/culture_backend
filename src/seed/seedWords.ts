@@ -1,10 +1,8 @@
 import { testDatabaseConnection } from "../config/database";
-import { MOCK_USER_ID } from "../middlewares/mockAuth.middleware";
 import { Op } from "sequelize";
 import {
   initModels,
   sequelize,
-  User,
   Word,
   WordExample,
   WordUsagePattern,
@@ -32,21 +30,6 @@ type SeedWord = {
   sortOrder: number;
   cultureNote: string;
   examples: SeedExample[];
-};
-
-const ensureMockUser = async (): Promise<void> => {
-  await User.findOrCreate({
-    where: { id: MOCK_USER_ID },
-    defaults: {
-      id: MOCK_USER_ID,
-      loginId: "demo",
-      email: "demo@ieung.app",
-      name: "Demo User",
-      provider: "email",
-      nativeLanguage: "en",
-      koreanLevel: "intermediate",
-    },
-  });
 };
 
 export const seedWordsData: SeedWord[] = [
@@ -1013,7 +996,6 @@ export const seedWordsData: SeedWord[] = [
 ];
 
 export const seedWords = async (): Promise<void> => {
-  await ensureMockUser();
   const seedWordKoreans = seedWordsData.map((item) => item.korean);
 
   await Word.update(

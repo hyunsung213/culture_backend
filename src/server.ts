@@ -36,7 +36,9 @@ const prepareRuntime = async (): Promise<void> => {
   await testDatabaseConnection();
   await sequelize.sync();
 
-  await ensureMockUser();
+  if (env.NODE_ENV !== "production") {
+    await ensureMockUser();
+  }
   await seedIfEmpty();
 };
 
